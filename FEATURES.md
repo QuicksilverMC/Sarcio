@@ -207,6 +207,7 @@ This is always on, and can't be switched off.
 - `opt.chunk_indexed_ticks`: faster chunk saving.
 - `opt.client_chunk_cache`: faster chunk lookups.
 - `opt.client_chunk_tick_budget`: chunk updates stay within a time budget each tick.
+- `opt.entity_constructor_cache`: caches entity constructors instead of looking them up with reflection.
 - `opt.entity_push_query`: faster entity pushing.
 - `opt.fast_entity_unload`: faster entity unloading.
 - `opt.fast_random`: faster random numbers.

@@ -25,6 +25,8 @@
     "entity.TypeInstanceMultiMapAccessor",
     "util.Long2ObjectHashMapMixin",
     "entity.SyncedDataMixin",
+    "entity.EntitiesMixin",
+    "world.NaturalSpawnerMixin",
     "world.WorldMixin"
   ],
   "client": [
