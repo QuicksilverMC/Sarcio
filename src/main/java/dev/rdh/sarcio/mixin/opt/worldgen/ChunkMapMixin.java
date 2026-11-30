@@ -1,6 +1,8 @@
 package dev.rdh.sarcio.mixin.opt.worldgen;
 
 import dev.rdh.sarcio.Feature;
+import dev.rdh.sarcio.Features;
+import dev.rdh.sarcio.util.ChunkLoadQueue;
 import dev.rdh.sarcio.util.TerrainPrefetcher;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -43,6 +45,10 @@ abstract class ChunkMapMixin {
 	@Unique
 	private void sarcio$prefetchAround(int chunkX, int chunkZ) {
 		int distance = this.chunkViewDistance;
+		if (Features.isEnabled("opt.worldgen.deferred_chunk_loading")) {
+			distance = Math.min(distance, ChunkLoadQueue.IMMEDIATE_DISTANCE);
+		}
+
 		TerrainPrefetcher.begin(this.world, chunkX - distance, chunkZ - distance, chunkX + distance, chunkZ + distance);
 	}
 }

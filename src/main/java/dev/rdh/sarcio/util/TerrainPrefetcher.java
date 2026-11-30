@@ -2,11 +2,15 @@ package dev.rdh.sarcio.util;
 
 import it.unimi.dsi.fastutil.PriorityQueue;
 import it.unimi.dsi.fastutil.PriorityQueues;
+import it.unimi.dsi.fastutil.longs.AbstractLongIterator;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongIterators;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -76,7 +80,7 @@ public final class TerrainPrefetcher {
 	private final PriorityQueue<ChunkSource> workerGenerators = PriorityQueues.synchronize(new ObjectArrayFIFOQueue<>());
 	private int workerGeneratorCount;
 	private final Long2ObjectOpenHashMap<Task> tasks = new Long2ObjectOpenHashMap<>();
-	private int minZ, maxX = Integer.MIN_VALUE, maxZ, nextX, nextZ;
+	private LongIterator upcoming = LongIterators.EMPTY_ITERATOR;
 
 	private TerrainPrefetcher(ServerChunkCache cache, ServerWorld world, AnvilChunkStorage storage, Prefetchable generator) {
 		this.cache = cache;
@@ -101,19 +105,24 @@ public final class TerrainPrefetcher {
 	}
 
 	public static void begin(ServerWorld world, int minX, int minZ, int maxX, int maxZ) {
-		TerrainPrefetcher prefetcher = ((Holder) world.chunkCache).sarcio$terrainPrefetcher();
+		begin(world, new Area(minX, minZ, maxX, maxZ));
+	}
+
+	public static void begin(ServerWorld world, LongIterator chunks) {
+		TerrainPrefetcher prefetcher = get(world);
 		if (prefetcher != null) {
 			prefetcher.end();
-			prefetcher.nextX = minX;
-			prefetcher.nextZ = prefetcher.minZ = minZ;
-			prefetcher.maxX = maxX;
-			prefetcher.maxZ = maxZ;
+			prefetcher.upcoming = chunks;
 			prefetcher.submit();
 		}
 	}
 
+	private static TerrainPrefetcher get(ServerWorld world) {
+		return world.chunkCache instanceof Holder ? ((Holder) world.chunkCache).sarcio$terrainPrefetcher() : null;
+	}
+
 	public static void end(ServerWorld world) {
-		TerrainPrefetcher prefetcher = ((Holder) world.chunkCache).sarcio$terrainPrefetcher();
+		TerrainPrefetcher prefetcher = get(world);
 		if (prefetcher != null) {
 			prefetcher.end();
 		}
@@ -125,18 +134,15 @@ public final class TerrainPrefetcher {
 		}
 
 		this.tasks.clear();
-		this.maxX = Integer.MIN_VALUE;
+		this.upcoming = LongIterators.EMPTY_ITERATOR;
 	}
 
 	private void submit() {
 		BiomeSource biomeSource = this.world.getBiomeSource();
-		while (this.tasks.size() < WINDOW && this.nextX <= this.maxX) {
-			int x = this.nextX;
-			int z = this.nextZ;
-			if (++this.nextZ > this.maxZ) {
-				this.nextZ = this.minZ;
-				this.nextX++;
-			}
+		while (this.tasks.size() < WINDOW && this.upcoming.hasNext()) {
+			long pos = this.upcoming.nextLong();
+			int x = (int) pos;
+			int z = (int) (pos >> 32);
 
 			if (this.cache.hasChunk(x, z)) {
 				continue;
@@ -286,6 +292,38 @@ public final class TerrainPrefetcher {
 			this.random = random;
 			this.nbt = nbt;
 			this.sections = sections;
+		}
+	}
+
+	private static final class Area extends AbstractLongIterator {
+		private final int minZ, maxX, maxZ;
+		private int x, z;
+
+		Area(int minX, int minZ, int maxX, int maxZ) {
+			this.x = minX;
+			this.z = this.minZ = minZ;
+			this.maxX = maxX;
+			this.maxZ = maxZ;
+		}
+
+		@Override
+		public boolean hasNext() {
+			return this.x <= this.maxX;
+		}
+
+		@Override
+		public long nextLong() {
+			if (!this.hasNext()) {
+				throw new NoSuchElementException();
+			}
+
+			long pos = ChunkPos.toLong(this.x, this.z);
+			if (++this.z > this.maxZ) {
+				this.z = this.minZ;
+				this.x++;
+			}
+
+			return pos;
 		}
 	}
 
