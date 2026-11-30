@@ -145,7 +145,7 @@ public final class TerrainPrefetcher {
 			if (RegionIo.getRegionFile(this.dir, x, z).hasChunkData(x & 31, z & 31)) {
 				// a chunk waiting to be saved is newer than what's on disk, and the server thread reads it from memory
 				if (this.loader != null && !this.loader.sarcio$isSaving(x, z)) {
-					this.execute(x, z, new Task(() -> this.read(x, z)));
+					this.execute(x, z, new Task(() -> this.read(x, z), true));
 				}
 
 				continue;
@@ -159,7 +159,7 @@ public final class TerrainPrefetcher {
 				this.workerGenerators.enqueue(this.generator.sarcio$workerCopy());
 			}
 
-			this.execute(x, z, new Task(() -> this.generate(x, z, noiseBiomes, biomes)));
+			this.execute(x, z, new Task(() -> this.generate(x, z, noiseBiomes, biomes), false));
 		}
 	}
 
@@ -256,6 +256,11 @@ public final class TerrainPrefetcher {
 	}
 
 	public Prefetched takeRead(int x, int z) {
+		Task task = this.tasks.get(ChunkPos.toLong(x, z));
+		if (task != null && !task.read) {
+			return null;
+		}
+
 		Prefetched prefetched = this.claim(x, z);
 		return prefetched == null || prefetched.nbt == null ? null : prefetched;
 	}
@@ -286,9 +291,11 @@ public final class TerrainPrefetcher {
 
 	private static final class Task extends FutureTask<Prefetched> {
 		final AtomicBoolean claimed = new AtomicBoolean();
+		final boolean read;
 
-		Task(Callable<Prefetched> work) {
+		Task(Callable<Prefetched> work, boolean read) {
 			super(work);
+			this.read = read;
 		}
 
 		@Override
