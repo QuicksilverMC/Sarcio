@@ -2,7 +2,9 @@ package dev.rdh.sarcio.util;
 
 import it.unimi.dsi.fastutil.PriorityQueue;
 import it.unimi.dsi.fastutil.PriorityQueues;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import java.io.DataInputStream;
 import java.io.File;
@@ -59,7 +61,8 @@ public final class TerrainPrefetcher {
 	}
 
 	private static final int WORKERS = Math.clamp(Runtime.getRuntime().availableProcessors() - 2, 1, 4);
-	private static final int WINDOW = WORKERS * 4;
+	// enough for a whole edge of the view, so the strip a player walks into next can be ready before they reach it
+	private static final int WINDOW = Math.max(WORKERS * 4, 64);
 	private static final ExecutorService EXECUTOR = createExecutor();
 
 	// biomes that rewrite their own surface blocks for every column are only safe on one thread at a time
@@ -103,7 +106,7 @@ public final class TerrainPrefetcher {
 	public static void begin(ServerWorld world, int minX, int minZ, int maxX, int maxZ) {
 		TerrainPrefetcher prefetcher = ((Holder) world.chunkCache).sarcio$terrainPrefetcher();
 		if (prefetcher != null) {
-			prefetcher.end();
+			prefetcher.retain(minX, minZ, maxX, maxZ);
 			prefetcher.nextX = minX;
 			prefetcher.nextZ = prefetcher.minZ = minZ;
 			prefetcher.maxX = maxX;
@@ -116,6 +119,20 @@ public final class TerrainPrefetcher {
 		TerrainPrefetcher prefetcher = ((Holder) world.chunkCache).sarcio$terrainPrefetcher();
 		if (prefetcher != null) {
 			prefetcher.end();
+		}
+	}
+
+	private void retain(int minX, int minZ, int maxX, int maxZ) {
+		ObjectIterator<Long2ObjectMap.Entry<Task>> it = this.tasks.long2ObjectEntrySet().fastIterator();
+		while (it.hasNext()) {
+			Long2ObjectMap.Entry<Task> entry = it.next();
+			long key = entry.getLongKey();
+			int x = (int) key;
+			int z = (int) (key >>> 32);
+			if (x < minX || x > maxX || z < minZ || z > maxZ) {
+				entry.getValue().claimed.set(true);
+				it.remove();
+			}
 		}
 	}
 
@@ -138,7 +155,7 @@ public final class TerrainPrefetcher {
 				this.nextX++;
 			}
 
-			if (this.cache.hasChunk(x, z)) {
+			if (this.cache.hasChunk(x, z) || this.tasks.containsKey(ChunkPos.toLong(x, z))) {
 				continue;
 			}
 
@@ -295,7 +312,6 @@ public final class TerrainPrefetcher {
 
 	private static final class Task extends FutureTask<Prefetched> {
 		final AtomicBoolean claimed = new AtomicBoolean();
-
 		final boolean read;
 
 		Task(boolean read, Callable<Prefetched> work) {
