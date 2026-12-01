@@ -15,6 +15,7 @@
     "worldgen.NetherChunkGeneratorMixin",
     "worldgen.OverworldChunkGeneratorMixin",
     "worldgen.ProtoChunkMixin",
+    "worldgen.WorldChunkProtoMixin",
     "worldgen.ServerChunkCacheMixin",
     "worldgen.VeinFeatureMixin",
     "worldgen.WorldCarverMixin",
