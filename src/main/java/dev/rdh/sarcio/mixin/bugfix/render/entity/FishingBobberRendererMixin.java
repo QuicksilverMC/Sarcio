@@ -11,14 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FishingBobberRenderer.class)
 public class FishingBobberRendererMixin {
-    @Feature("bugfix.render.delay_close_projectiles")
-    @Inject(method = "render(Lnet/minecraft/entity/FishingBobberEntity;DDDFF)V", at = @At("HEAD"), cancellable = true)
-    private void sarcio$delayBobberRendering(FishingBobberEntity entity, double dx, double dy, double dz, float yaw, float tickDelta, CallbackInfo ci) {
-        if (entity.ticks < 2 && dx * dx + dy * dy + dz * dz < 12.25) {
-            ci.cancel();
-        }
-    }
-
     @Feature("bugfix.render.projectile_alpha")
     @Inject(method = "render(Lnet/minecraft/entity/FishingBobberEntity;DDDFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;translatef(FFF)V"))
     private void sarcio$restoreAlpha(FishingBobberEntity entity, double x, double y, double z, float entityYaw, float partialTicks, CallbackInfo ci) {
