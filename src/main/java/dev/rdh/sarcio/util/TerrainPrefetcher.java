@@ -145,7 +145,7 @@ public final class TerrainPrefetcher {
 			if (RegionIo.getRegionFile(this.dir, x, z).hasChunkData(x & 31, z & 31)) {
 				// a chunk waiting to be saved is newer than what's on disk, and the server thread reads it from memory
 				if (this.loader != null && !this.loader.sarcio$isSaving(x, z)) {
-					this.execute(x, z, new Task(() -> this.read(x, z)));
+					this.execute(x, z, new Task(true, () -> this.read(x, z)));
 				}
 
 				continue;
@@ -159,7 +159,7 @@ public final class TerrainPrefetcher {
 				this.workerGenerators.enqueue(this.generator.sarcio$workerCopy());
 			}
 
-			this.execute(x, z, new Task(() -> this.generate(x, z, noiseBiomes, biomes)));
+			this.execute(x, z, new Task(false, () -> this.generate(x, z, noiseBiomes, biomes)));
 		}
 	}
 
@@ -228,8 +228,17 @@ public final class TerrainPrefetcher {
 		return new Prefetched(null, null, nbt, this.loader.sarcio$readChunk(this.world, blocks).getSections());
 	}
 
-	private Prefetched claim(int x, int z) {
-		Task task = this.tasks.isEmpty() ? null : this.tasks.remove(ChunkPos.toLong(x, z));
+	private Prefetched claim(int x, int z, boolean read) {
+		long key = ChunkPos.toLong(x, z);
+		Task task = this.tasks.isEmpty() ? null : this.tasks.get(key);
+		if (task != null && task.read != read) {
+			return null;
+		}
+
+		if (task != null) {
+			this.tasks.remove(key);
+		}
+
 		Prefetched prefetched = null;
 		if (task != null && !task.claimed.compareAndSet(false, true)) {
 			try {
@@ -246,7 +255,7 @@ public final class TerrainPrefetcher {
 	}
 
 	public WorldChunk take(int x, int z) {
-		Prefetched prefetched = this.claim(x, z);
+		Prefetched prefetched = this.claim(x, z, false);
 		if (prefetched == null || prefetched.chunk == null) {
 			return null;
 		}
@@ -256,7 +265,7 @@ public final class TerrainPrefetcher {
 	}
 
 	public Prefetched takeRead(int x, int z) {
-		Prefetched prefetched = this.claim(x, z);
+		Prefetched prefetched = this.claim(x, z, true);
 		return prefetched == null || prefetched.nbt == null ? null : prefetched;
 	}
 
@@ -287,8 +296,11 @@ public final class TerrainPrefetcher {
 	private static final class Task extends FutureTask<Prefetched> {
 		final AtomicBoolean claimed = new AtomicBoolean();
 
-		Task(Callable<Prefetched> work) {
+		final boolean read;
+
+		Task(boolean read, Callable<Prefetched> work) {
 			super(work);
+			this.read = read;
 		}
 
 		@Override
