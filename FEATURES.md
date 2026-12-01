@@ -162,6 +162,7 @@ This is always on, and can't be switched off.
 - `mem.alloc.entity_display_name_cache`: remembers entity names for a tick.
 - `mem.alloc.entity_light_cache`: remembers entity lighting for a tick.
 - `mem.alloc.game_rule_unchanged_write`: skips setting a game rule to the value it already has.
+- `mem.alloc.int_cache_reuse`: biome lookups reuse their scratch space instead of reallocating it.
 - `mem.alloc.item_name_cache`: remembers item names.
 - `mem.alloc.nbt_string_cache`: remembers text versions of NBT strings.
 - `mem.alloc.owner_uuid_cache`: remembers the owners of tamed mobs.
