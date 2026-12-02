@@ -26,6 +26,7 @@
     "entity.TypeInstanceMultiMapAccessor",
     "util.Long2ObjectHashMapMixin",
     "util.LowercaseMapMixin",
+    "entity.AttributeInstanceMixin",
     "entity.SyncedDataMixin",
     "entity.EntitiesMixin",
     "world.NaturalSpawnerMixin",

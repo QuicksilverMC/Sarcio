@@ -208,6 +208,7 @@ This is always on, and can't be switched off.
 <summary><b>Performance</b></summary>
 
 - `opt.attribute_name_cache`: new mobs reuse lowercased attribute names instead of making them again.
+- `opt.attribute_operation_map`: cheaper attribute setup for every new mob.
 - `opt.chunk_indexed_ticks`: faster chunk saving.
 - `opt.client_chunk_cache`: faster chunk lookups.
 - `opt.client_chunk_tick_budget`: chunk updates stay within a time budget each tick.
