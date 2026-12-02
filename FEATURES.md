@@ -172,6 +172,7 @@ This is always on, and can't be switched off.
 - `mem.alloc.skip_default_name`: skips name lookups for most mobs.
 - `mem.alloc.text_formatting_lowercase`: cheaper text drawing.
 - `mem.alloc.texture_upload_buffer`: texture uploads use a buffer of the right size.
+- `mem.alloc.zoom_layer_varargs`: biome generation stops making a tiny array for every block it picks.
 
 </details>
 
