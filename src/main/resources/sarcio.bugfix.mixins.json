@@ -79,6 +79,7 @@
     "network.ServerListMixin",
     "gui.MultiplayerServerListWidgetMixin",
     "SoundEngineMixin",
+    "SoundManagerMixin",
     "render.WorldHorizonMixin",
     "render.WorldFrozenSkyMixin",
     "render.tileentity.MovingBlockRendererMixin",

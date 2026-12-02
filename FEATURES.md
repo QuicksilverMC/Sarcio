@@ -141,6 +141,7 @@ This is always on, and can't be switched off.
 
 ### Sound
 
+- `bugfix.sound.id_case`: sounds that servers send with the wrong capitalization still play, like Hypixel Zombies rifle and shotgun shots.
 - `bugfix.sound.pause_resume`: pausing and resuming no longer restarts sounds that had stopped.
 - `bugfix.sound.silence_unknown`: less log spam from unknown sounds.
 
