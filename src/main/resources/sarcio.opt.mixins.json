@@ -8,7 +8,6 @@
     "chunksaving.ServerWorldMixin",
     "fastrandom.EntityMixin",
     "fastrandom.ItemMixin",
-    "fastrandom.WorldMixin",
     "worldgen.AnvilChunkStorageMixin",
     "worldgen.ChunkMapMixin",
     "worldgen.MinecraftServerMixin",

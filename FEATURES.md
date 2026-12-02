@@ -216,7 +216,7 @@ This is always on, and can't be switched off.
 - `opt.entity_push_query`: faster entity pushing.
 - `opt.explosion_rays`: explosions look up each block once per ray instead of up to three times.
 - `opt.fast_entity_unload`: faster entity unloading.
-- `opt.fast_random`: faster random numbers.
+- `opt.fast_random`: faster random numbers for entities and items. The world's random stays vanilla, so seeds generate the same structures.
 - `opt.inline_chunk_get_block`: faster block lookups.
 - `opt.long_map_hash`: faster chunk maps.
 - `opt.resourcepacks.path_concat`: faster resource lookups.
