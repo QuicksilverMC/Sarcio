@@ -170,6 +170,7 @@ This is always on, and can't be switched off.
 - `mem.alloc.reuse_light_positions`: cheaper lighting checks.
 - `mem.alloc.singleplayer_hover_events`: skips hover text on names on servers.
 - `mem.alloc.skip_default_name`: skips name lookups for most mobs.
+- `mem.alloc.small_path_heap`: mobs start with a small pathfinding queue that grows when needed.
 - `mem.alloc.text_formatting_lowercase`: cheaper text drawing.
 - `mem.alloc.texture_upload_buffer`: texture uploads use a buffer of the right size.
 - `mem.alloc.zoom_layer_varargs`: biome generation stops making a tiny array for every block it picks.
