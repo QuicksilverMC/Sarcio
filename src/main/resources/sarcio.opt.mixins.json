@@ -28,7 +28,8 @@
     "entity.SyncedDataMixin",
     "entity.EntitiesMixin",
     "world.NaturalSpawnerMixin",
-    "world.WorldMixin"
+    "world.WorldMixin",
+    "world.ExplosionMixin"
   ],
   "client": [
     "resourcepacks.CustomResourcePackMixin",

@@ -212,6 +212,7 @@ This is always on, and can't be switched off.
 - `opt.client_chunk_tick_budget`: chunk updates stay within a time budget each tick.
 - `opt.entity_constructor_cache`: caches entity constructors instead of looking them up with reflection.
 - `opt.entity_push_query`: faster entity pushing.
+- `opt.explosion_rays`: explosions look up each block once per ray instead of up to three times.
 - `opt.fast_entity_unload`: faster entity unloading.
 - `opt.fast_random`: faster random numbers.
 - `opt.inline_chunk_get_block`: faster block lookups.
