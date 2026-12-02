@@ -25,6 +25,7 @@
     "entity.WorldChunkAccessor",
     "entity.TypeInstanceMultiMapAccessor",
     "util.Long2ObjectHashMapMixin",
+    "util.LowercaseMapMixin",
     "entity.SyncedDataMixin",
     "entity.EntitiesMixin",
     "world.NaturalSpawnerMixin",
