@@ -110,6 +110,7 @@ This is always on, and can't be switched off.
 - `bugfix.render.max_texture_size`: texture packs can use the full texture size your graphics card supports.
 - `bugfix.render.missing_item_model`: invalid items show the missing model instead of crashing.
 - `bugfix.render.moving_block_precision`: fixes pistons jittering far from spawn.
+- `bugfix.render.night_vision_black_fog`: fixes distant terrain turning black with night vision when the fog is pure black.
 - `bugfix.render.night_vision_clamp`: fixes night vision brightness.
 - `bugfix.render.projectile_alpha`: fixes transparency of arrows and fishing bobbers.
 - `bugfix.render.removed_block_entities`: removed blocks like chests aren't drawn.
