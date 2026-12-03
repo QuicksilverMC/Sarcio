@@ -25,6 +25,7 @@ This is always on, and can't be switched off.
 ### Entities
 
 - `bugfix.entity.ground_sprint_particles`: sprinting only kicks up particles on the ground.
+- `bugfix.entity.keep_player_on_chunk_unload`: fixes teleports sometimes freezing you in an empty world for a second.
 - `bugfix.entity.missing_status_effect`: fixes a crash from missing status effects.
 - `bugfix.entity.mouse_delay_fix`: removes the delay between where you look and where you hit.
 - `bugfix.entity.oob_brightness`: entities outside loaded chunks aren't drawn black.
