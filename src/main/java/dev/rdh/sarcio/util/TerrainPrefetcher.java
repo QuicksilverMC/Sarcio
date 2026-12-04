@@ -116,7 +116,7 @@ public final class TerrainPrefetcher {
 			prefetcher.nextZ = prefetcher.minZ = minZ;
 			prefetcher.maxX = maxX;
 			prefetcher.maxZ = maxZ;
-			prefetcher.retain();
+			prefetcher.retain(true);
 			prefetcher.submit();
 		}
 	}
@@ -126,7 +126,7 @@ public final class TerrainPrefetcher {
 		TerrainPrefetcher prefetcher = get(world);
 		if (prefetcher != null) {
 			prefetcher.maxX = Integer.MIN_VALUE;
-			prefetcher.retain();
+			prefetcher.retain(false);
 		}
 	}
 
@@ -136,7 +136,7 @@ public final class TerrainPrefetcher {
 		if (prefetcher != null) {
 			prefetcher.backlog = chunks;
 			prefetcher.inBacklog = contains;
-			prefetcher.retain();
+			prefetcher.retain(false);
 			prefetcher.submit();
 		}
 	}
@@ -145,16 +145,21 @@ public final class TerrainPrefetcher {
 		return world.chunkCache instanceof Holder ? ((Holder) world.chunkCache).sarcio$terrainPrefetcher() : null;
 	}
 
-	private void retain() {
+	private void retain(boolean cancelPendingBacklog) {
 		ObjectIterator<Long2ObjectMap.Entry<Task>> it = this.tasks.long2ObjectEntrySet().fastIterator();
 		while (it.hasNext()) {
 			Long2ObjectMap.Entry<Task> entry = it.next();
 			long key = entry.getLongKey();
 			int x = (int) key;
 			int z = (int) (key >>> 32);
-			boolean inArea = x >= this.minX && x <= this.maxX && z >= this.minZ && z <= this.maxZ;
-			if (!inArea && (this.inBacklog == null || !this.inBacklog.test(key))) {
-				entry.getValue().claimed.set(true);
+			if (x >= this.minX && x <= this.maxX && z >= this.minZ && z <= this.maxZ) {
+				continue;
+			}
+
+			Task task = entry.getValue();
+			boolean queued = this.inBacklog != null && this.inBacklog.test(key);
+			if (!queued || cancelPendingBacklog && task.claimed.compareAndSet(false, true)) {
+				task.claimed.set(true);
 				it.remove();
 			}
 		}
@@ -162,6 +167,7 @@ public final class TerrainPrefetcher {
 
 	private void submit() {
 		BiomeSource biomeSource = this.world.getBiomeSource();
+		int backlogChecks = WINDOW;
 		while (this.tasks.size() < WINDOW) {
 			int x;
 			int z;
@@ -172,7 +178,7 @@ public final class TerrainPrefetcher {
 					this.nextZ = this.minZ;
 					this.nextX++;
 				}
-			} else if (this.backlog.hasNext()) {
+			} else if (backlogChecks-- > 0 && this.backlog.hasNext()) {
 				long pos = this.backlog.nextLong();
 				if (!this.inBacklog.test(pos)) {
 					continue;
