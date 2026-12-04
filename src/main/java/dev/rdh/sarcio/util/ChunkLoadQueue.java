@@ -14,8 +14,6 @@ import net.minecraft.util.math.ChunkPos;
 public final class ChunkLoadQueue {
 	public interface Holder {
 		ChunkLoadQueue sarcio$loadQueue();
-
-		int sarcio$viewDistance();
 	}
 
 	public static final int IMMEDIATE_DISTANCE = 10;
@@ -48,22 +46,6 @@ public final class ChunkLoadQueue {
 		}
 	}
 
-	public boolean isBesideQueued(int chunkX, int chunkZ) {
-		if (this.queued.isEmpty()) {
-			return false;
-		}
-
-		for (int x = chunkX - 1; x <= chunkX + 1; x++) {
-			for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
-				if (this.queued.contains(ChunkPos.toLong(x, z))) {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}
-
 	public void onPlayerMoved(ServerPlayerEntity player) {
 		if (this.queued.isEmpty()) {
 			return;
@@ -72,7 +54,7 @@ public final class ChunkLoadQueue {
 		this.changed = true;
 		int chunkX = (int) player.x >> 4;
 		int chunkZ = (int) player.z >> 4;
-		int distance = Math.min(IMMEDIATE_DISTANCE, ((Holder) this.map).sarcio$viewDistance());
+		int distance = IMMEDIATE_DISTANCE;
 		for (int x = chunkX - distance; x <= chunkX + distance; x++) {
 			for (int z = chunkZ - distance; z <= chunkZ + distance; z++) {
 				if (this.queued.remove(ChunkPos.toLong(x, z))) {
