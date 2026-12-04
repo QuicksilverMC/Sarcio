@@ -6,9 +6,6 @@
   "plugin": "dev.rdh.sarcio.mixin.SarcioMixinPlugin",
   "mixins": [
     "chunksaving.ServerWorldMixin",
-    "fastrandom.EntityMixin",
-    "fastrandom.ItemMixin",
-    "fastrandom.WorldMixin",
     "worldgen.AnvilChunkStorageMixin",
     "worldgen.ChunkMapMixin",
     "worldgen.MinecraftServerMixin",
