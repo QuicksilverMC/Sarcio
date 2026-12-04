@@ -4,6 +4,8 @@ import it.unimi.dsi.fastutil.PriorityQueue;
 import it.unimi.dsi.fastutil.PriorityQueues;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongIterators;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import java.io.DataInputStream;
@@ -18,6 +20,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.LongPredicate;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.world.ServerWorld;
@@ -79,7 +82,10 @@ public final class TerrainPrefetcher {
 	private final PriorityQueue<ChunkSource> workerGenerators = PriorityQueues.synchronize(new ObjectArrayFIFOQueue<>());
 	private int workerGeneratorCount;
 	private final Long2ObjectOpenHashMap<Task> tasks = new Long2ObjectOpenHashMap<>();
-	private int minZ, maxX = Integer.MIN_VALUE, maxZ, nextX, nextZ;
+	// the area around a player is prefetched first, then the backlog of distant chunks waiting to load
+	private int minX, minZ, maxX = Integer.MIN_VALUE, maxZ, nextX, nextZ;
+	private LongIterator backlog = LongIterators.EMPTY_ITERATOR;
+	private LongPredicate inBacklog;
 
 	private TerrainPrefetcher(ServerChunkCache cache, ServerWorld world, AnvilChunkStorage storage, Prefetchable generator) {
 		this.cache = cache;
@@ -104,55 +110,84 @@ public final class TerrainPrefetcher {
 	}
 
 	public static void begin(ServerWorld world, int minX, int minZ, int maxX, int maxZ) {
-		TerrainPrefetcher prefetcher = ((Holder) world.chunkCache).sarcio$terrainPrefetcher();
+		TerrainPrefetcher prefetcher = get(world);
 		if (prefetcher != null) {
-			prefetcher.retain(minX, minZ, maxX, maxZ);
-			prefetcher.nextX = minX;
+			prefetcher.nextX = prefetcher.minX = minX;
 			prefetcher.nextZ = prefetcher.minZ = minZ;
 			prefetcher.maxX = maxX;
 			prefetcher.maxZ = maxZ;
+			prefetcher.retain(true);
 			prefetcher.submit();
 		}
 	}
 
+	// stops prefetching around players, but keeps the backlog going
 	public static void end(ServerWorld world) {
-		TerrainPrefetcher prefetcher = ((Holder) world.chunkCache).sarcio$terrainPrefetcher();
+		TerrainPrefetcher prefetcher = get(world);
 		if (prefetcher != null) {
-			prefetcher.end();
+			prefetcher.maxX = Integer.MIN_VALUE;
+			prefetcher.retain(false);
 		}
 	}
 
-	private void retain(int minX, int minZ, int maxX, int maxZ) {
+	// chunks to prefetch once the area around players is done, nearest first; contains says which are still wanted
+	public static void backlog(ServerWorld world, LongIterator chunks, LongPredicate contains) {
+		TerrainPrefetcher prefetcher = get(world);
+		if (prefetcher != null) {
+			prefetcher.backlog = chunks;
+			prefetcher.inBacklog = contains;
+			prefetcher.retain(false);
+			prefetcher.submit();
+		}
+	}
+
+	private static TerrainPrefetcher get(ServerWorld world) {
+		return world.chunkCache instanceof Holder ? ((Holder) world.chunkCache).sarcio$terrainPrefetcher() : null;
+	}
+
+	private void retain(boolean cancelPendingBacklog) {
 		ObjectIterator<Long2ObjectMap.Entry<Task>> it = this.tasks.long2ObjectEntrySet().fastIterator();
 		while (it.hasNext()) {
 			Long2ObjectMap.Entry<Task> entry = it.next();
 			long key = entry.getLongKey();
 			int x = (int) key;
 			int z = (int) (key >>> 32);
-			if (x < minX || x > maxX || z < minZ || z > maxZ) {
-				entry.getValue().claimed.set(true);
+			if (x >= this.minX && x <= this.maxX && z >= this.minZ && z <= this.maxZ) {
+				continue;
+			}
+
+			Task task = entry.getValue();
+			boolean queued = this.inBacklog != null && this.inBacklog.test(key);
+			if (!queued || cancelPendingBacklog && task.claimed.compareAndSet(false, true)) {
+				task.claimed.set(true);
 				it.remove();
 			}
 		}
 	}
 
-	private void end() {
-		for (Task task : this.tasks.values()) {
-			task.claimed.set(true);
-		}
-
-		this.tasks.clear();
-		this.maxX = Integer.MIN_VALUE;
-	}
-
 	private void submit() {
 		BiomeSource biomeSource = this.world.getBiomeSource();
-		while (this.tasks.size() < WINDOW && this.nextX <= this.maxX) {
-			int x = this.nextX;
-			int z = this.nextZ;
-			if (++this.nextZ > this.maxZ) {
-				this.nextZ = this.minZ;
-				this.nextX++;
+		int backlogChecks = WINDOW;
+		while (this.tasks.size() < WINDOW) {
+			int x;
+			int z;
+			if (this.nextX <= this.maxX) {
+				x = this.nextX;
+				z = this.nextZ;
+				if (++this.nextZ > this.maxZ) {
+					this.nextZ = this.minZ;
+					this.nextX++;
+				}
+			} else if (backlogChecks-- > 0 && this.backlog.hasNext()) {
+				long pos = this.backlog.nextLong();
+				if (!this.inBacklog.test(pos)) {
+					continue;
+				}
+
+				x = (int) pos;
+				z = (int) (pos >>> 32);
+			} else {
+				break;
 			}
 
 			if (this.cache.hasChunk(x, z) || this.tasks.containsKey(ChunkPos.toLong(x, z))) {
