@@ -24,7 +24,7 @@ object Versions {
     val feather = "2"
     val osl = "0.21.1"
     val fabric = "0.19.5"
-    val celeritas = "2.5.0-pre.1"
+    val celeritas = "2.6.0-dev.2"
     val netty = "4.2.18.Final"
 }
 
@@ -70,6 +70,7 @@ dependencies {
     listOf("osx-x86_64", "osx-aarch_64").forEach { include(runtimeOnly("io.netty:netty-resolver-dns-native-macos:${Versions.netty}:$it")!!) }
     listOf("linux-x86_64", "linux-aarch_64", "linux-riscv64").forEach { include(runtimeOnly("io.netty:netty-transport-native-epoll:${Versions.netty}:$it")!!) }
     add(celery.compileOnlyConfigurationName, "org.embeddedt.celeritas:celeritas-common:${Versions.celeritas}")
+    runtimeOnly(celery.output)
 }
 
 tasks.assemble {
