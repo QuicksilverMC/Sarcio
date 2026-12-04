@@ -6,9 +6,6 @@
   "plugin": "dev.rdh.sarcio.mixin.SarcioMixinPlugin",
   "mixins": [
     "chunksaving.ServerWorldMixin",
-    "fastrandom.EntityMixin",
-    "fastrandom.ItemMixin",
-    "fastrandom.WorldMixin",
     "worldgen.AnvilChunkStorageMixin",
     "worldgen.ChunkHolderMixin",
     "worldgen.ChunkMapMixin",
@@ -17,6 +14,7 @@
     "worldgen.NetherChunkGeneratorMixin",
     "worldgen.OverworldChunkGeneratorMixin",
     "worldgen.ProtoChunkMixin",
+    "worldgen.WorldChunkProtoMixin",
     "worldgen.ServerChunkCacheMixin",
     "worldgen.ServerWorldMixin",
     "worldgen.VeinFeatureMixin",
@@ -27,10 +25,13 @@
     "entity.WorldChunkAccessor",
     "entity.TypeInstanceMultiMapAccessor",
     "util.Long2ObjectHashMapMixin",
+    "util.LowercaseMapMixin",
+    "entity.AttributeInstanceMixin",
     "entity.SyncedDataMixin",
     "entity.EntitiesMixin",
     "world.NaturalSpawnerMixin",
-    "world.WorldMixin"
+    "world.WorldMixin",
+    "world.ExplosionMixin"
   ],
   "client": [
     "resourcepacks.CustomResourcePackMixin",

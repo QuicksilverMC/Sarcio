@@ -2,15 +2,15 @@ package dev.rdh.sarcio.util;
 
 import it.unimi.dsi.fastutil.PriorityQueue;
 import it.unimi.dsi.fastutil.PriorityQueues;
-import it.unimi.dsi.fastutil.longs.AbstractLongIterator;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongIterators;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -20,6 +20,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.LongPredicate;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.world.ServerWorld;
@@ -63,7 +64,8 @@ public final class TerrainPrefetcher {
 	}
 
 	private static final int WORKERS = Math.clamp(Runtime.getRuntime().availableProcessors() - 2, 1, 4);
-	private static final int WINDOW = WORKERS * 4;
+	// enough for a whole edge of the view, so the strip a player walks into next can be ready before they reach it
+	private static final int WINDOW = Math.max(WORKERS * 4, 64);
 	private static final ExecutorService EXECUTOR = createExecutor();
 
 	// biomes that rewrite their own surface blocks for every column are only safe on one thread at a time
@@ -80,7 +82,10 @@ public final class TerrainPrefetcher {
 	private final PriorityQueue<ChunkSource> workerGenerators = PriorityQueues.synchronize(new ObjectArrayFIFOQueue<>());
 	private int workerGeneratorCount;
 	private final Long2ObjectOpenHashMap<Task> tasks = new Long2ObjectOpenHashMap<>();
-	private LongIterator upcoming = LongIterators.EMPTY_ITERATOR;
+	// the area around a player is prefetched first, then the backlog of distant chunks waiting to load
+	private int minX, minZ, maxX = Integer.MIN_VALUE, maxZ, nextX, nextZ;
+	private LongIterator backlog = LongIterators.EMPTY_ITERATOR;
+	private LongPredicate inBacklog;
 
 	private TerrainPrefetcher(ServerChunkCache cache, ServerWorld world, AnvilChunkStorage storage, Prefetchable generator) {
 		this.cache = cache;
@@ -105,14 +110,33 @@ public final class TerrainPrefetcher {
 	}
 
 	public static void begin(ServerWorld world, int minX, int minZ, int maxX, int maxZ) {
-		begin(world, new Area(minX, minZ, maxX, maxZ));
-	}
-
-	public static void begin(ServerWorld world, LongIterator chunks) {
 		TerrainPrefetcher prefetcher = get(world);
 		if (prefetcher != null) {
-			prefetcher.end();
-			prefetcher.upcoming = chunks;
+			prefetcher.nextX = prefetcher.minX = minX;
+			prefetcher.nextZ = prefetcher.minZ = minZ;
+			prefetcher.maxX = maxX;
+			prefetcher.maxZ = maxZ;
+			prefetcher.retain();
+			prefetcher.submit();
+		}
+	}
+
+	// stops prefetching around players, but keeps the backlog going
+	public static void end(ServerWorld world) {
+		TerrainPrefetcher prefetcher = get(world);
+		if (prefetcher != null) {
+			prefetcher.maxX = Integer.MIN_VALUE;
+			prefetcher.retain();
+		}
+	}
+
+	// chunks to prefetch once the area around players is done, nearest first; contains says which are still wanted
+	public static void backlog(ServerWorld world, LongIterator chunks, LongPredicate contains) {
+		TerrainPrefetcher prefetcher = get(world);
+		if (prefetcher != null) {
+			prefetcher.backlog = chunks;
+			prefetcher.inBacklog = contains;
+			prefetcher.retain();
 			prefetcher.submit();
 		}
 	}
@@ -121,37 +145,53 @@ public final class TerrainPrefetcher {
 		return world.chunkCache instanceof Holder ? ((Holder) world.chunkCache).sarcio$terrainPrefetcher() : null;
 	}
 
-	public static void end(ServerWorld world) {
-		TerrainPrefetcher prefetcher = get(world);
-		if (prefetcher != null) {
-			prefetcher.end();
+	private void retain() {
+		ObjectIterator<Long2ObjectMap.Entry<Task>> it = this.tasks.long2ObjectEntrySet().fastIterator();
+		while (it.hasNext()) {
+			Long2ObjectMap.Entry<Task> entry = it.next();
+			long key = entry.getLongKey();
+			int x = (int) key;
+			int z = (int) (key >>> 32);
+			boolean inArea = x >= this.minX && x <= this.maxX && z >= this.minZ && z <= this.maxZ;
+			if (!inArea && (this.inBacklog == null || !this.inBacklog.test(key))) {
+				entry.getValue().claimed.set(true);
+				it.remove();
+			}
 		}
-	}
-
-	private void end() {
-		for (Task task : this.tasks.values()) {
-			task.claimed.set(true);
-		}
-
-		this.tasks.clear();
-		this.upcoming = LongIterators.EMPTY_ITERATOR;
 	}
 
 	private void submit() {
 		BiomeSource biomeSource = this.world.getBiomeSource();
-		while (this.tasks.size() < WINDOW && this.upcoming.hasNext()) {
-			long pos = this.upcoming.nextLong();
-			int x = (int) pos;
-			int z = (int) (pos >> 32);
+		while (this.tasks.size() < WINDOW) {
+			int x;
+			int z;
+			if (this.nextX <= this.maxX) {
+				x = this.nextX;
+				z = this.nextZ;
+				if (++this.nextZ > this.maxZ) {
+					this.nextZ = this.minZ;
+					this.nextX++;
+				}
+			} else if (this.backlog.hasNext()) {
+				long pos = this.backlog.nextLong();
+				if (!this.inBacklog.test(pos)) {
+					continue;
+				}
 
-			if (this.cache.hasChunk(x, z)) {
+				x = (int) pos;
+				z = (int) (pos >>> 32);
+			} else {
+				break;
+			}
+
+			if (this.cache.hasChunk(x, z) || this.tasks.containsKey(ChunkPos.toLong(x, z))) {
 				continue;
 			}
 
 			if (RegionIo.getRegionFile(this.dir, x, z).hasChunkData(x & 31, z & 31)) {
 				// a chunk waiting to be saved is newer than what's on disk, and the server thread reads it from memory
 				if (this.loader != null && !this.loader.sarcio$isSaving(x, z)) {
-					this.execute(x, z, new Task(() -> this.read(x, z), true));
+					this.execute(x, z, new Task(true, () -> this.read(x, z)));
 				}
 
 				continue;
@@ -165,7 +205,7 @@ public final class TerrainPrefetcher {
 				this.workerGenerators.enqueue(this.generator.sarcio$workerCopy());
 			}
 
-			this.execute(x, z, new Task(() -> this.generate(x, z, noiseBiomes, biomes), false));
+			this.execute(x, z, new Task(false, () -> this.generate(x, z, noiseBiomes, biomes)));
 		}
 	}
 
@@ -234,8 +274,17 @@ public final class TerrainPrefetcher {
 		return new Prefetched(null, null, nbt, this.loader.sarcio$readChunk(this.world, blocks).getSections());
 	}
 
-	private Prefetched claim(int x, int z) {
-		Task task = this.tasks.isEmpty() ? null : this.tasks.remove(ChunkPos.toLong(x, z));
+	private Prefetched claim(int x, int z, boolean read) {
+		long key = ChunkPos.toLong(x, z);
+		Task task = this.tasks.isEmpty() ? null : this.tasks.get(key);
+		if (task != null && task.read != read) {
+			return null;
+		}
+
+		if (task != null) {
+			this.tasks.remove(key);
+		}
+
 		Prefetched prefetched = null;
 		if (task != null && !task.claimed.compareAndSet(false, true)) {
 			try {
@@ -252,7 +301,7 @@ public final class TerrainPrefetcher {
 	}
 
 	public WorldChunk take(int x, int z) {
-		Prefetched prefetched = this.claim(x, z);
+		Prefetched prefetched = this.claim(x, z, false);
 		if (prefetched == null || prefetched.chunk == null) {
 			return null;
 		}
@@ -262,12 +311,7 @@ public final class TerrainPrefetcher {
 	}
 
 	public Prefetched takeRead(int x, int z) {
-		Task task = this.tasks.get(ChunkPos.toLong(x, z));
-		if (task != null && !task.read) {
-			return null;
-		}
-
-		Prefetched prefetched = this.claim(x, z);
+		Prefetched prefetched = this.claim(x, z, true);
 		return prefetched == null || prefetched.nbt == null ? null : prefetched;
 	}
 
@@ -295,43 +339,11 @@ public final class TerrainPrefetcher {
 		}
 	}
 
-	private static final class Area extends AbstractLongIterator {
-		private final int minZ, maxX, maxZ;
-		private int x, z;
-
-		Area(int minX, int minZ, int maxX, int maxZ) {
-			this.x = minX;
-			this.z = this.minZ = minZ;
-			this.maxX = maxX;
-			this.maxZ = maxZ;
-		}
-
-		@Override
-		public boolean hasNext() {
-			return this.x <= this.maxX;
-		}
-
-		@Override
-		public long nextLong() {
-			if (!this.hasNext()) {
-				throw new NoSuchElementException();
-			}
-
-			long pos = ChunkPos.toLong(this.x, this.z);
-			if (++this.z > this.maxZ) {
-				this.z = this.minZ;
-				this.x++;
-			}
-
-			return pos;
-		}
-	}
-
 	private static final class Task extends FutureTask<Prefetched> {
 		final AtomicBoolean claimed = new AtomicBoolean();
 		final boolean read;
 
-		Task(Callable<Prefetched> work, boolean read) {
+		Task(boolean read, Callable<Prefetched> work) {
 			super(work);
 			this.read = read;
 		}

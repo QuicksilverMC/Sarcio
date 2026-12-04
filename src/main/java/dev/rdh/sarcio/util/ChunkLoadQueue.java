@@ -2,6 +2,7 @@ package dev.rdh.sarcio.util;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongIterators;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +24,7 @@ public final class ChunkLoadQueue {
 	private final ChunkMap map;
 	private final ServerWorld world;
 	private final LongOpenHashSet queued = new LongOpenHashSet();
-	private LongArrayList order = new LongArrayList();
+	private LongArrayList order;
 	private int next;
 	private boolean changed;
 
@@ -83,13 +84,18 @@ public final class ChunkLoadQueue {
 
 	public void tick(List<ServerPlayerEntity> players) {
 		if (this.queued.isEmpty()) {
+			if (this.order != null) {
+				TerrainPrefetcher.backlog(this.world, LongIterators.EMPTY_ITERATOR, null);
+				this.order = null;
+			}
+
 			return;
 		}
 
 		if (this.changed) {
 			this.changed = false;
 			this.sort(players);
-			TerrainPrefetcher.begin(this.world, this.order.iterator());
+			TerrainPrefetcher.backlog(this.world, this.order.iterator(), this.queued::contains);
 		}
 
 		long start = System.nanoTime();
@@ -100,11 +106,6 @@ public final class ChunkLoadQueue {
 			}
 		}
 
-		if (this.queued.isEmpty()) {
-			TerrainPrefetcher.end(this.world);
-			this.order = new LongArrayList();
-			this.next = 0;
-		}
 	}
 
 	private void load(int chunkX, int chunkZ) {

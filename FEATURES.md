@@ -110,6 +110,7 @@ This is always on, and can't be switched off.
 - `bugfix.render.max_texture_size`: texture packs can use the full texture size your graphics card supports.
 - `bugfix.render.missing_item_model`: invalid items show the missing model instead of crashing.
 - `bugfix.render.moving_block_precision`: fixes pistons jittering far from spawn.
+- `bugfix.render.night_vision_black_fog`: fixes distant terrain turning black with night vision when the fog is pure black.
 - `bugfix.render.night_vision_clamp`: fixes night vision brightness.
 - `bugfix.render.projectile_alpha`: fixes transparency of arrows and fishing bobbers.
 - `bugfix.render.removed_block_entities`: removed blocks like chests aren't drawn.
@@ -162,6 +163,7 @@ This is always on, and can't be switched off.
 - `mem.alloc.entity_display_name_cache`: remembers entity names for a tick.
 - `mem.alloc.entity_light_cache`: remembers entity lighting for a tick.
 - `mem.alloc.game_rule_unchanged_write`: skips setting a game rule to the value it already has.
+- `mem.alloc.int_cache_reuse`: biome lookups reuse their scratch space instead of reallocating it.
 - `mem.alloc.item_name_cache`: remembers item names.
 - `mem.alloc.nbt_string_cache`: remembers text versions of NBT strings.
 - `mem.alloc.owner_uuid_cache`: remembers the owners of tamed mobs.
@@ -169,8 +171,10 @@ This is always on, and can't be switched off.
 - `mem.alloc.reuse_light_positions`: cheaper lighting checks.
 - `mem.alloc.singleplayer_hover_events`: skips hover text on names on servers.
 - `mem.alloc.skip_default_name`: skips name lookups for most mobs.
+- `mem.alloc.small_path_heap`: mobs start with a small pathfinding queue that grows when needed.
 - `mem.alloc.text_formatting_lowercase`: cheaper text drawing.
 - `mem.alloc.texture_upload_buffer`: texture uploads use a buffer of the right size.
+- `mem.alloc.zoom_layer_varargs`: biome generation stops making a tiny array for every block it picks.
 
 </details>
 
@@ -204,13 +208,15 @@ This is always on, and can't be switched off.
 <details>
 <summary><b>Performance</b></summary>
 
+- `opt.attribute_name_cache`: new mobs reuse lowercased attribute names instead of making them again.
+- `opt.attribute_operation_map`: cheaper attribute setup for every new mob.
 - `opt.chunk_indexed_ticks`: faster chunk saving.
 - `opt.client_chunk_cache`: faster chunk lookups.
 - `opt.client_chunk_tick_budget`: chunk updates stay within a time budget each tick.
 - `opt.entity_constructor_cache`: caches entity constructors instead of looking them up with reflection.
 - `opt.entity_push_query`: faster entity pushing.
+- `opt.explosion_rays`: explosions look up each block once per ray instead of up to three times.
 - `opt.fast_entity_unload`: faster entity unloading.
-- `opt.fast_random`: faster random numbers.
 - `opt.inline_chunk_get_block`: faster block lookups.
 - `opt.long_map_hash`: faster chunk maps.
 - `opt.resourcepacks.path_concat`: faster resource lookups.

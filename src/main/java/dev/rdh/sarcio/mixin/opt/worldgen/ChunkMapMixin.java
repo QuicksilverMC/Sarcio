@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ChunkMapMixin {
 	@Shadow @Final private ServerWorld world;
 	@Shadow private int chunkViewDistance;
+	@Unique private boolean sarcio$moved;
+	@Unique private int sarcio$aheadX, sarcio$aheadZ;
 
 	@Inject(method = "addPlayer", at = @At("HEAD"))
 	private void sarcio$prefetchOnJoin(ServerPlayerEntity player, CallbackInfo ci) {
@@ -30,14 +32,28 @@ abstract class ChunkMapMixin {
 	private void sarcio$prefetchOnMove(ServerPlayerEntity player, CallbackInfo ci) {
 		int chunkX = (int) player.x >> 4;
 		int chunkZ = (int) player.z >> 4;
+		int oldChunkX = (int) player.trackedX >> 4;
+		int oldChunkZ = (int) player.trackedZ >> 4;
 		double dx = player.trackedX - player.x;
 		double dz = player.trackedZ - player.z;
-		if (dx * dx + dz * dz >= 64.0 && (chunkX != (int) player.trackedX >> 4 || chunkZ != (int) player.trackedZ >> 4)) {
+		if (dx * dx + dz * dz >= 64.0 && (chunkX != oldChunkX || chunkZ != oldChunkZ)) {
 			this.sarcio$prefetchAround(chunkX, chunkZ);
+			this.sarcio$aheadX = chunkX + Integer.signum(chunkX - oldChunkX);
+			this.sarcio$aheadZ = chunkZ + Integer.signum(chunkZ - oldChunkZ);
+			this.sarcio$moved = true;
 		}
 	}
 
-	@Inject(method = {"addPlayer", "movePlayer"}, at = @At("RETURN"))
+	// once this move's chunks are in, start on the ones the next chunk over in the same direction will want
+	@Inject(method = "movePlayer", at = @At("RETURN"))
+	private void sarcio$prefetchAhead(ServerPlayerEntity player, CallbackInfo ci) {
+		if (this.sarcio$moved) {
+			this.sarcio$moved = false;
+			this.sarcio$prefetchAround(this.sarcio$aheadX, this.sarcio$aheadZ);
+		}
+	}
+
+	@Inject(method = {"addPlayer", "removePlayer"}, at = @At("RETURN"))
 	private void sarcio$endPrefetch(ServerPlayerEntity player, CallbackInfo ci) {
 		TerrainPrefetcher.end(this.world);
 	}
