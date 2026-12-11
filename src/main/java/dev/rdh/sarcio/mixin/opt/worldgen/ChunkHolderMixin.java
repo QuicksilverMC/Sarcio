@@ -9,7 +9,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,6 +42,26 @@ abstract class ChunkHolderMixin {
 
 	@WrapOperation(method = {"removePlayer", "updateInhabitedTime()V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;getChunkAt(II)Lnet/minecraft/world/chunk/WorldChunk;"))
 	private WorldChunk sarcio$skipUnloaded(ServerWorld world, int chunkX, int chunkZ, Operation<WorldChunk> original) {
-		return world.chunkCache.hasChunk(chunkX, chunkZ) ? original.call(world, chunkX, chunkZ) : new EmptyChunk(world, chunkX, chunkZ);
+		return world.chunkCache.hasChunk(chunkX, chunkZ) ? original.call(world, chunkX, chunkZ) : null;
+	}
+
+	@WrapOperation(method = "removePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/WorldChunk;isPopulated()Z"))
+	private boolean sarcio$unloadedNotPopulated(WorldChunk chunk, Operation<Boolean> original) {
+		return chunk != null && original.call(chunk);
+	}
+
+	@Inject(method = "updateInhabitedTime(Lnet/minecraft/world/chunk/WorldChunk;)V", at = @At("HEAD"), cancellable = true)
+	private void sarcio$skipInhabitedTime(WorldChunk chunk, CallbackInfo ci) {
+		if (chunk == null) {
+			ci.cancel();
+		}
+	}
+
+	@WrapOperation(method = "removePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/chunk/ServerChunkCache;unloadChunk(II)V"))
+	private void sarcio$dequeue(ServerChunkCache cache, int chunkX, int chunkZ, Operation<Void> original) {
+		((ChunkLoadQueue.Holder) this.sarcio$map).sarcio$loadQueue().cancel(chunkX, chunkZ);
+		if (cache.hasChunk(chunkX, chunkZ)) {
+			original.call(cache, chunkX, chunkZ);
+		}
 	}
 }

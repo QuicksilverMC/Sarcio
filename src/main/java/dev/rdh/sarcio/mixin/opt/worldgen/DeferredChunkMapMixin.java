@@ -35,7 +35,7 @@ abstract class DeferredChunkMapMixin implements ChunkLoadQueue.Holder {
 	@Override
 	public ChunkLoadQueue sarcio$loadQueue() {
 		if (this.sarcio$loadQueue == null) {
-			this.sarcio$loadQueue = new ChunkLoadQueue((ChunkMap) (Object) this, this.world);
+			this.sarcio$loadQueue = new ChunkLoadQueue(this.world);
 		}
 
 		return this.sarcio$loadQueue;

@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.longs.LongIterators;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.server.ChunkMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
@@ -19,15 +18,16 @@ public final class ChunkLoadQueue {
 	public static final int IMMEDIATE_DISTANCE = 10;
 	private static final long BUDGET_NANOS = 25_000_000L;
 
-	private final ChunkMap map;
+	private static int budgetTick = -1;
+	private static long deadline;
+
 	private final ServerWorld world;
 	private final LongOpenHashSet queued = new LongOpenHashSet();
 	private LongArrayList order;
 	private int next;
 	private boolean changed;
 
-	public ChunkLoadQueue(ChunkMap map, ServerWorld world) {
-		this.map = map;
+	public ChunkLoadQueue(ServerWorld world) {
 		this.world = world;
 	}
 
@@ -46,6 +46,12 @@ public final class ChunkLoadQueue {
 		}
 	}
 
+	public void cancel(int chunkX, int chunkZ) {
+		if (this.queued.remove(ChunkPos.toLong(chunkX, chunkZ))) {
+			this.changed = true;
+		}
+	}
+
 	public void onPlayerMoved(ServerPlayerEntity player) {
 		if (this.queued.isEmpty()) {
 			return;
@@ -58,7 +64,7 @@ public final class ChunkLoadQueue {
 		for (int x = chunkX - distance; x <= chunkX + distance; x++) {
 			for (int z = chunkZ - distance; z <= chunkZ + distance; z++) {
 				if (this.queued.remove(ChunkPos.toLong(x, z))) {
-					this.load(x, z);
+					this.world.chunkCache.loadChunk(x, z);
 				}
 			}
 		}
@@ -74,25 +80,25 @@ public final class ChunkLoadQueue {
 			return;
 		}
 
+		int tick = this.world.getServer().getTicks();
+		if (tick != budgetTick) {
+			budgetTick = tick;
+			deadline = System.nanoTime() + BUDGET_NANOS;
+		}
+
 		if (this.changed) {
 			this.changed = false;
 			this.sort(players);
 			TerrainPrefetcher.backlog(this.world, this.order.iterator(), this.queued::contains);
 		}
 
-		long start = System.nanoTime();
-		while (this.next < this.order.size() && System.nanoTime() - start < BUDGET_NANOS) {
+		boolean loaded = false;
+		while (this.next < this.order.size() && (!loaded || System.nanoTime() - deadline < 0)) {
 			long pos = this.order.getLong(this.next++);
 			if (this.queued.remove(pos)) {
-				this.load((int) pos, (int) (pos >> 32));
+				this.world.chunkCache.loadChunk((int) pos, (int) (pos >> 32));
+				loaded = true;
 			}
-		}
-
-	}
-
-	private void load(int chunkX, int chunkZ) {
-		if (this.map.hasChunk(chunkX, chunkZ)) {
-			this.world.chunkCache.loadChunk(chunkX, chunkZ);
 		}
 	}
 
@@ -105,7 +111,7 @@ public final class ChunkLoadQueue {
 			long pos = iterator.nextLong();
 			int chunkX = (int) pos;
 			int chunkZ = (int) (pos >> 32);
-			if (!this.map.hasChunk(chunkX, chunkZ) || this.world.chunkCache.hasChunk(chunkX, chunkZ)) {
+			if (this.world.chunkCache.hasChunk(chunkX, chunkZ)) {
 				iterator.remove();
 				continue;
 			}

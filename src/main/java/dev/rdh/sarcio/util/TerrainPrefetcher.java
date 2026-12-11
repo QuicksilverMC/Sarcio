@@ -178,7 +178,7 @@ public final class TerrainPrefetcher {
 					this.nextZ = this.minZ;
 					this.nextX++;
 				}
-			} else if (backlogChecks-- > 0 && this.backlog.hasNext()) {
+			} else if (this.tasks.size() < WINDOW / 2 && backlogChecks-- > 0 && this.backlog.hasNext()) {
 				long pos = this.backlog.nextLong();
 				if (!this.inBacklog.test(pos)) {
 					continue;
