@@ -18,6 +18,7 @@
   ],
   "client": [
     "entity.EntityLightLevelMixin",
+    "entity.ItemEntityMixin",
     "world.CactusBlockMixin",
     "gui.ItemStackMixin",
     "gui.StatMixin",
@@ -69,6 +70,7 @@
     "render.entity.EntityRendererMixin",
     "render.entity.FishingBobberRendererMixin",
     "render.entity.ItemSpriteRendererMixin",
+    "render.entity.ItemEntityRendererMixin",
     "render.entity.ArrowRendererMixin",
     "render.EntityRenderDispatcherMixin",
     "render.entity.WitherRendererMixin",
