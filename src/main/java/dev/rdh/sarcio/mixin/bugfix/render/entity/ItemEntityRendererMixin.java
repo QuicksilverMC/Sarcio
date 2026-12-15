@@ -11,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Feature("bugfix.entity.unsynced_items")
 @Mixin(ItemEntityRenderer.class)
 public class ItemEntityRendererMixin {
-	// getItem() would hand back a placeholder stone until the item arrives
 	@Inject(method = "render(Lnet/minecraft/entity/ItemEntity;DDDFF)V", at = @At("HEAD"), cancellable = true)
 	private void sarcio$skipUnsyncedItem(ItemEntity entity, double dx, double dy, double dz, float yaw, float tickDelta, CallbackInfo ci) {
-		if (entity.getSyncedData().getItem(10) == null) ci.cancel();
+		if (entity.getSyncedData().getItem(10) == null) ci.cancel(); // 10 is the item's data slot
 	}
 }
