@@ -30,6 +30,7 @@ This is always on, and can't be switched off.
 - `bugfix.entity.mouse_delay_fix`: removes the delay between where you look and where you hit.
 - `bugfix.entity.oob_brightness`: entities outside loaded chunks aren't drawn black.
 - `bugfix.entity.orb_target_height`: experience orbs fly to your body instead of your eyes.
+- `bugfix.entity.unsynced_items`: unsynced items don't show as stone or spam logs.
 
 ### Menus and text
 
