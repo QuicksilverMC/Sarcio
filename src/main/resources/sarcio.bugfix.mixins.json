@@ -71,6 +71,7 @@
     "render.entity.FishingBobberRendererMixin",
     "render.entity.ItemSpriteRendererMixin",
     "render.entity.ItemEntityRendererMixin",
+    "render.entity.ProjectileRendererMixin",
     "render.entity.ArrowRendererMixin",
     "render.EntityRenderDispatcherMixin",
     "render.entity.WitherRendererMixin",
