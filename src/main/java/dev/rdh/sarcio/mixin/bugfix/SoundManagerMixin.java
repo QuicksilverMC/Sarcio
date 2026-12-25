@@ -1,5 +1,6 @@
 package dev.rdh.sarcio.mixin.bugfix;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.rdh.sarcio.Feature;
 import java.util.HashMap;
 import java.util.Locale;
@@ -16,7 +17,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Feature("bugfix.sound.id_case")
 @Mixin(SoundManager.class)
@@ -24,22 +24,23 @@ public class SoundManagerMixin {
     @Shadow @Final private SoundRegistry registry;
 
     @Unique
-    private final Map<String, Identifier> sarcio$lowercaseIds = new HashMap<>();
+    private Map<String, Identifier> sarcio$lowercaseIds;
 
     @Inject(method = "reload", at = @At("TAIL"))
-    private void sarcio$indexLowercaseIds(ResourceManager resourceManager, CallbackInfo ci) {
-        this.sarcio$lowercaseIds.clear();
-        for (Identifier id : this.registry.keySet()) {
-            this.sarcio$lowercaseIds.putIfAbsent(id.toString().toLowerCase(Locale.ROOT), id);
-        }
+    private void sarcio$clearLowercaseIds(ResourceManager resourceManager, CallbackInfo ci) {
+        this.sarcio$lowercaseIds = null;
     }
 
-    @Inject(method = "get", at = @At("RETURN"), cancellable = true)
-    private void sarcio$getIgnoringCase(Identifier id, CallbackInfoReturnable<SoundPool> cir) {
-        if (cir.getReturnValue() != null || id == null) return;
-        Identifier match = this.sarcio$lowercaseIds.get(id.toString().toLowerCase(Locale.ROOT));
-        if (match != null) {
-            cir.setReturnValue(this.registry.get(match));
+    @ModifyReturnValue(method = "get", at = @At("RETURN"))
+    private SoundPool sarcio$getIgnoringCase(SoundPool original, Identifier id) {
+        if (original != null || id == null) return original;
+        if (this.sarcio$lowercaseIds == null) {
+            this.sarcio$lowercaseIds = new HashMap<>();
+            for (Identifier known : this.registry.keySet()) {
+                this.sarcio$lowercaseIds.putIfAbsent(known.toString().toLowerCase(Locale.ROOT), known);
+            }
         }
+        Identifier match = this.sarcio$lowercaseIds.get(id.toString().toLowerCase(Locale.ROOT));
+        return match == null ? null : this.registry.get(match);
     }
 }
