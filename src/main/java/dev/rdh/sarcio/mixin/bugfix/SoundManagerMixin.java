@@ -37,7 +37,9 @@ public class SoundManagerMixin {
         if (this.sarcio$lowercaseIds == null) {
             this.sarcio$lowercaseIds = new HashMap<>();
             for (Identifier known : this.registry.keySet()) {
-                this.sarcio$lowercaseIds.putIfAbsent(known.toString().toLowerCase(Locale.ROOT), known);
+                // ids that differ only in case are ambiguous, so neither is used as a fallback
+                String key = known.toString().toLowerCase(Locale.ROOT);
+                this.sarcio$lowercaseIds.put(key, this.sarcio$lowercaseIds.containsKey(key) ? null : known);
             }
         }
         Identifier match = this.sarcio$lowercaseIds.get(id.toString().toLowerCase(Locale.ROOT));
