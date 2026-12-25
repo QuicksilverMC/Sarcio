@@ -83,6 +83,7 @@ This is always on, and can't be switched off.
 - `bugfix.network.hide_sign_debug`: hides the "Unable to locate sign" chat message.
 - `bugfix.network.server_address_crash`: fixes a crash from invalid server addresses.
 - `bugfix.network.server_list_bounds`: fixes server list crashes.
+- `bugfix.network.tick_before_connected`: fixes a rare crash when opening a singleplayer world.
 
 ### Rendering
 

@@ -78,6 +78,7 @@
     "network.ServerAddressMixin",
     "gui.ServerListEntryWidgetMixin",
     "network.ServerListMixin",
+    "network.ConnectionMixin",
     "gui.MultiplayerServerListWidgetMixin",
     "SoundEngineMixin",
     "render.WorldHorizonMixin",
