@@ -231,6 +231,7 @@ This is always on, and can't be switched off.
 - `opt.synced_data_no_lock`: removes needless locking on entity data.
 - `opt.textures.shared_download_executor`: skins download on a few shared threads.
 - `opt.world_collisions`: faster collision checks.
+- `opt.worldgen.deferred_chunk_loading`: loads distant chunks over several ticks instead of all at once.
 - `opt.worldgen.proto_chunk_states`: faster chunk generation.
 - `opt.worldgen.terrain_prefetch`: generates terrain ahead of time on other threads.
 - `opt.worldgen.vein_visited_set`: faster ore generation.
