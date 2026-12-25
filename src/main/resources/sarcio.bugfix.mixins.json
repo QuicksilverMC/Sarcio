@@ -11,6 +11,7 @@
     "entity.ExperienceOrbEntityMixin",
     "ScoreboardMixin",
     "world.WorldMixin",
+    "world.TypeInstanceMultiMapMixin",
     "world.VillageMixin",
     "world.SavedVillageDataMixin",
     "LazySupplierMixin",

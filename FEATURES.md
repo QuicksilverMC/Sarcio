@@ -150,6 +150,7 @@ This is always on, and can't be switched off.
 - `bugfix.world.cactus_outline_precision`: fixes the cactus outline far from spawn.
 - `bugfix.world.height_map_minimum`: fixes lighting data on chunks from servers.
 - `bugfix.world.light_update_range`: fixes lighting glitches at the edge of loaded chunks.
+- `bugfix.world.missing_chunks`: fixes chunks sometimes not loading in singleplayer.
 - `bugfix.world.village_chunk_loading`: villages stop loading chunks by accident.
 
 </details>
