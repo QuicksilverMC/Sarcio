@@ -167,7 +167,6 @@ public final class TerrainPrefetcher {
 
 	private void submit() {
 		BiomeSource biomeSource = this.world.getBiomeSource();
-		int backlogChecks = WINDOW;
 		while (this.tasks.size() < WINDOW) {
 			int x;
 			int z;
@@ -178,7 +177,7 @@ public final class TerrainPrefetcher {
 					this.nextZ = this.minZ;
 					this.nextX++;
 				}
-			} else if (this.tasks.size() < WINDOW / 2 && backlogChecks-- > 0 && this.backlog.hasNext()) {
+			} else if (this.backlog.hasNext()) {
 				long pos = this.backlog.nextLong();
 				if (!this.inBacklog.test(pos)) {
 					continue;

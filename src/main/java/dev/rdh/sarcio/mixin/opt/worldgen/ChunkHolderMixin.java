@@ -1,5 +1,6 @@
 package dev.rdh.sarcio.mixin.opt.worldgen;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.rdh.sarcio.Feature;
@@ -42,26 +43,12 @@ abstract class ChunkHolderMixin {
 
 	@WrapOperation(method = {"removePlayer", "updateInhabitedTime()V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;getChunkAt(II)Lnet/minecraft/world/chunk/WorldChunk;"))
 	private WorldChunk sarcio$skipUnloaded(ServerWorld world, int chunkX, int chunkZ, Operation<WorldChunk> original) {
-		return world.chunkCache.hasChunk(chunkX, chunkZ) ? original.call(world, chunkX, chunkZ) : null;
+		return world.chunkCache.hasChunk(chunkX, chunkZ) ? original.call(world, chunkX, chunkZ) : world.chunkCache.empty;
 	}
 
-	@WrapOperation(method = "removePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/WorldChunk;isPopulated()Z"))
-	private boolean sarcio$unloadedNotPopulated(WorldChunk chunk, Operation<Boolean> original) {
-		return chunk != null && original.call(chunk);
-	}
-
-	@Inject(method = "updateInhabitedTime(Lnet/minecraft/world/chunk/WorldChunk;)V", at = @At("HEAD"), cancellable = true)
-	private void sarcio$skipInhabitedTime(WorldChunk chunk, CallbackInfo ci) {
-		if (chunk == null) {
-			ci.cancel();
-		}
-	}
-
-	@WrapOperation(method = "removePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/chunk/ServerChunkCache;unloadChunk(II)V"))
-	private void sarcio$dequeue(ServerChunkCache cache, int chunkX, int chunkZ, Operation<Void> original) {
+	@WrapWithCondition(method = "removePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/chunk/ServerChunkCache;unloadChunk(II)V"))
+	private boolean sarcio$dequeue(ServerChunkCache cache, int chunkX, int chunkZ) {
 		((ChunkLoadQueue.Holder) this.sarcio$map).sarcio$loadQueue().cancel(chunkX, chunkZ);
-		if (cache.hasChunk(chunkX, chunkZ)) {
-			original.call(cache, chunkX, chunkZ);
-		}
+		return cache.hasChunk(chunkX, chunkZ);
 	}
 }
