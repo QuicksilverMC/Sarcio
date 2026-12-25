@@ -2,6 +2,7 @@ package dev.rdh.sarcio.mixin.bugfix;
 
 import dev.rdh.sarcio.Feature;
 import dev.rdh.sarcio.SarcioMod;
+import dev.rdh.sarcio.util.UnicodeFont;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screen.ProgressScreen;
@@ -83,5 +84,11 @@ public class MinecraftMixin {
     @Inject(method = "toggleFullscreen", at = @At(value = "FIELD", target = "Lnet/minecraft/client/options/GameOptions;fullscreen:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void sarcio$saveFullscreen(CallbackInfo ci) {
         this.options.save();
+    }
+
+    @Feature("bugfix.gui.forced_unicode_font")
+    @ModifyArg(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/TextRenderer;setUnicode(Z)V"))
+    private boolean sarcio$keepDefaultFont(boolean unicode) {
+        return UnicodeFont.shouldUse(unicode);
     }
 }
