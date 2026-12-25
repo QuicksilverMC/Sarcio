@@ -77,13 +77,13 @@ This is always on, and can't be switched off.
 ### Multiplayer
 
 - `bugfix.network.clear_titles_on_login`: titles from the last server don't carry over.
+- `bugfix.network.connecting`: fixes rare crashes when opening a singleplayer world or canceling a connection.
 - `bugfix.network.drop_closed_connection_packets`: ignores packets from connections that have closed.
 - `bugfix.network.drop_packets_without_world`: fixes crashes from packets arriving with no world loaded.
 - `bugfix.network.entity_packets_without_world`: fixes crashes from entity packets arriving with no world loaded.
 - `bugfix.network.hide_sign_debug`: hides the "Unable to locate sign" chat message.
 - `bugfix.network.server_address_crash`: fixes a crash from invalid server addresses.
 - `bugfix.network.server_list_bounds`: fixes server list crashes.
-- `bugfix.network.tick_before_connected`: fixes a rare crash when opening a singleplayer world.
 
 ### Rendering
 

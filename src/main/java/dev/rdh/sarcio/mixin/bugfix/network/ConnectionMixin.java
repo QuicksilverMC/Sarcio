@@ -1,22 +1,23 @@
 package dev.rdh.sarcio.mixin.bugfix.network;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.rdh.sarcio.Feature;
-import io.netty.channel.Channel;
+import dev.rdh.sarcio.util.AsyncServerPinger;
+import io.netty.channel.ChannelFuture;
 import net.minecraft.network.Connection;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Feature("bugfix.network.tick_before_connected")
+@Feature("bugfix.network.connecting")
 @Mixin(Connection.class)
 abstract class ConnectionMixin {
-	@Shadow private Channel channel;
-
-	// Netty reports the connection as done right before channelActive sets the channel, so a tick can come in between
-	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-	private void sarcio$waitForChannel(CallbackInfo ci) {
-		if (this.channel == null) ci.cancel();
+	// Netty reports the connection as done right before channelActive sets the channel, so wait for that to finish too
+	@ModifyExpressionValue(method = {"connect", "connectLocal"}, at = @At(value = "INVOKE", target = "Lio/netty/channel/ChannelFuture;syncUninterruptibly()Lio/netty/channel/ChannelFuture;"))
+	private static ChannelFuture sarcio$waitForChannel(ChannelFuture connected) {
+		// async pings run on Netty's threads, which must not wait
+		if (AsyncServerPinger.CURRENT.get() == null) {
+			connected.channel().eventLoop().submit(() -> {}).syncUninterruptibly();
+		}
+		return connected;
 	}
 }
