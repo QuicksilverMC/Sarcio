@@ -30,10 +30,8 @@ abstract class ClientChunkCacheMixin {
 		List<Entity> entities = this.world.entities;
 		for (int i = 0; i < entities.size(); i++) {
 			Entity entity = entities.get(i);
-			if (entity.chunkX != x || entity.chunkZ != z) continue;
-			// vanilla adds a passenger from an unloaded chunk back itself, but its vehicle can tick and add it before that
-			if (entity.vehicle != null && this.world.entitiesToRemove.contains(entity)) continue;
-			entity.chunkX = Integer.MIN_VALUE;
+			// vanilla removes the ones from an unloaded chunk and adds them back itself, so they'd be added twice
+			if (entity.chunkX == x && entity.chunkZ == z && !this.world.entitiesToRemove.contains(entity)) entity.chunkX = Integer.MIN_VALUE;
 		}
 	}
 }
