@@ -93,7 +93,8 @@
     "resourcepacks.JsonResourceMetadataMixin",
     "resourcepacks.TextureUtilMixin",
     "TickTimerMixin",
-    "entity.WorldUnloadPlayerMixin"
+    "entity.WorldUnloadPlayerMixin",
+    "gui.AnvilScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
