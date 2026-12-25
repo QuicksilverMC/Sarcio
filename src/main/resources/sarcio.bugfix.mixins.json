@@ -94,7 +94,10 @@
     "resourcepacks.JsonResourceMetadataMixin",
     "resourcepacks.TextureUtilMixin",
     "TickTimerMixin",
-    "entity.WorldUnloadPlayerMixin"
+    "entity.WorldUnloadPlayerMixin",
+    "entity.ClientChunkCacheMixin",
+    "entity.ClientWorldMixin",
+    "entity.EmptyChunkMixin"
   ],
   "injectors": {
     "defaultRequire": 1
