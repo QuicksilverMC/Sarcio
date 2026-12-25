@@ -39,7 +39,7 @@ public class ClientPlayNetworkHandlerMixin {
     private void sarcio$updateArmorInMenus(InventoryMenuSlotContentS2CPacket packet, CallbackInfo ci) {
         LocalClientPlayerEntity player = Minecraft.getInstance().player;
         int slot = packet.getSlotId();
-        if (packet.getMenuId() == 0 && player.menu.networkId != 0 && slot >= 5 && slot <= 8) {
+        if (packet.getMenuId() == 0 && slot >= 5 && slot <= 8) {
             player.playerMenu.setItem(slot, packet.getItem());
         }
     }
