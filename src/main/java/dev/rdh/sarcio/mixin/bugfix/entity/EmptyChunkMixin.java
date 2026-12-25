@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Feature("bugfix.entity.missing_from_chunk")
 @Mixin(EmptyChunk.class)
 abstract class EmptyChunkMixin {
-	// the entity isn't stored here, so forget its last section or it won't be added again when it's back in that one
+	// the entity isn't stored here, so forget its last chunk or it won't be added again when it's back in that one
 	@Inject(method = "addEntity", at = @At("HEAD"))
-	private void sarcio$forgetSection(Entity entity, CallbackInfo ci) {
-		entity.chunkY = Integer.MIN_VALUE;
+	private void sarcio$forgetChunk(Entity entity, CallbackInfo ci) {
+		entity.chunkX = Integer.MIN_VALUE;
 	}
 }

@@ -17,14 +17,20 @@ import java.util.List;
 @Mixin(ClientChunkCache.class)
 abstract class ClientChunkCacheMixin {
 	@Shadow private World world;
+	@Shadow private List<WorldChunk> chunks;
+
+	@Shadow public abstract WorldChunk getChunk(int x, int z);
 
 	// the new chunk has no entities yet, so make the ones that were already here get added again on their next tick
-	@Inject(method = "loadChunk", at = @At("RETURN"))
-	private void sarcio$forgetSections(int x, int z, CallbackInfoReturnable<WorldChunk> cir) {
+	@Inject(method = "loadChunk", at = @At("HEAD"))
+	private void sarcio$forgetChunk(int x, int z, CallbackInfoReturnable<WorldChunk> cir) {
+		// the replaced chunk still lists its entities, and Argentum renders every chunk in here
+		this.chunks.remove(this.getChunk(x, z));
+
 		List<Entity> entities = this.world.entities;
 		for (int i = 0; i < entities.size(); i++) {
 			Entity entity = entities.get(i);
-			if (entity.chunkX == x && entity.chunkZ == z) entity.chunkY = Integer.MIN_VALUE;
+			if (entity.chunkX == x && entity.chunkZ == z) entity.chunkX = Integer.MIN_VALUE;
 		}
 	}
 }
