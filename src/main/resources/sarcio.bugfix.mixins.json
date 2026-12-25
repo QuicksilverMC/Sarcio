@@ -96,6 +96,7 @@
     "TickTimerMixin",
     "entity.WorldUnloadPlayerMixin",
     "entity.ClientChunkCacheMixin",
+    "entity.ClientWorldMixin",
     "entity.EmptyChunkMixin"
   ],
   "injectors": {
