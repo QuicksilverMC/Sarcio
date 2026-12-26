@@ -10,12 +10,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Feature("bugfix.network.connecting")
+@Feature("bugfix.network.join_after_cancel")
 @Mixin(targets = "net.minecraft.client.gui.screen.menu.multiplayer.ConnectScreen$04471202")
 abstract class ServerConnectorMixin {
 	@Shadow(remap = false) @Final private ConnectScreen f_42681527; // the screen, unnamed in feather
 
-	// Cancel only closes a connection that's already there, so close one that came later before it logs in
 	@Inject(method = "run", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;setListener(Lnet/minecraft/network/handler/PacketHandler;)V", shift = At.Shift.AFTER), cancellable = true)
 	private void sarcio$closeCanceled(CallbackInfo ci) {
 		if (this.f_42681527.aborted) {
