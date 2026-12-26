@@ -81,7 +81,7 @@ This is always on, and can't be switched off.
 - `bugfix.network.drop_packets_without_world`: fixes crashes from packets arriving with no world loaded.
 - `bugfix.network.entity_packets_without_world`: fixes crashes from entity packets arriving with no world loaded.
 - `bugfix.network.hide_sign_debug`: hides the "Unable to locate sign" chat message.
-- `bugfix.network.join_after_cancel`: fixes sometimes still joining a server after canceling.
+- `bugfix.network.join_after_cancel`: fixes the game still connecting to a server after canceling.
 - `bugfix.network.missing_channel`: fixes a rare crash when opening a singleplayer world.
 - `bugfix.network.server_address_crash`: fixes a crash from invalid server addresses.
 - `bugfix.network.server_list_bounds`: fixes server list crashes.
