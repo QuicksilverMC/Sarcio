@@ -94,7 +94,7 @@
     "resourcepacks.TextureUtilMixin",
     "TickTimerMixin",
     "entity.WorldUnloadPlayerMixin",
-    "gui.AnvilScreenMixin"
+    "gui.LocaleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
