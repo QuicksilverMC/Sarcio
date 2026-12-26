@@ -80,6 +80,7 @@
     "network.ServerListMixin",
     "network.ConnectionMixin",
     "network.ServerConnectorMixin",
+    "network.CanceledConnectScreenMixin",
     "gui.MultiplayerServerListWidgetMixin",
     "SoundEngineMixin",
     "render.WorldHorizonMixin",
