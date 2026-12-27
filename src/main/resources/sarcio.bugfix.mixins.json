@@ -97,7 +97,8 @@
     "resourcepacks.JsonResourceMetadataMixin",
     "resourcepacks.TextureUtilMixin",
     "TickTimerMixin",
-    "entity.WorldUnloadPlayerMixin",
+    "entity.ClientChunkCacheMixin",
+    "entity.EmptyChunkMixin",
     "gui.LocaleMixin"
   ],
   "injectors": {
