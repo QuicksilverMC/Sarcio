@@ -111,6 +111,7 @@ This is always on, and can't be switched off.
 - `bugfix.render.item_model_side_faces`: closes gaps in the edges of held items.
 - `bugfix.render.item_model_transparency`: fixes holes in items with nearly transparent pixels.
 - `bugfix.render.item_model_uvs`: fixes the alignment of item textures.
+- `bugfix.render.keep_perspective_in_blocks`: keeps third person on when your head is in a block.
 - `bugfix.render.lightmap_clamp`: mods can't light things past full brightness, which shader packs showed as overbright.
 - `bugfix.render.lit_particle_rotation`: fixes particles facing the wrong way.
 - `bugfix.render.max_texture_size`: texture packs can use the full texture size your graphics card supports.
