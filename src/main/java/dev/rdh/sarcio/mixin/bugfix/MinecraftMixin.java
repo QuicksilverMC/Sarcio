@@ -1,9 +1,12 @@
 package dev.rdh.sarcio.mixin.bugfix;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.rdh.sarcio.Feature;
 import dev.rdh.sarcio.SarcioMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.options.GameOptions;
@@ -71,6 +74,12 @@ public class MinecraftMixin {
         if (this.options.screenshotKey.getKeyCode() < 0 && this.options.screenshotKey.consumeClick()) {
             mc.gui.getChat().addMessage(Screenshot.take(mc.gameDir, mc.width, mc.height, this.renderTarget));
         }
+    }
+
+    @Feature("bugfix.render.keep_perspective_in_blocks")
+    @WrapOperation(method = "runGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/living/player/LocalClientPlayerEntity;isInWall()Z"))
+    private boolean sarcio$keepPerspectiveInBlocks(LocalClientPlayerEntity player, Operation<Boolean> original) {
+        return false;
     }
 
     @Feature("bugfix.startup_progress_screen")
