@@ -56,6 +56,7 @@
     "render.entity.ItemInHandLayerMixin",
     "render.entity.SpiderEyesLayerMixin",
     "render.entity.WitherChargeLayerMixin",
+    "IntegratedServerMixin",
     "MinecraftMixin",
     "model.PlayerModelMixin",
     "model.SkeletonModelMixin",

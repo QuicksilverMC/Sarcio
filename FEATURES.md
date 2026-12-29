@@ -19,6 +19,7 @@ This is always on, and can't be switched off.
 - `bugfix.persistent_keybinds`: keys you hold through a menu stay held when it closes. Has a setting.
 - `bugfix.save_fullscreen`: remembers fullscreen after toggling it.
 - `bugfix.silence_task_errors`: less log spam from failed background tasks.
+- `bugfix.singleplayer_quit`: quitting a singleplayer world no longer freezes the game forever, and waits until the world is saved.
 - `bugfix.startup_progress_screen`: shows a progress screen while a singleplayer world starts.
 - `bugfix.thread_safe_lazy_supplier`: fixes a rare crash from values being loaded by two threads at once.
 
