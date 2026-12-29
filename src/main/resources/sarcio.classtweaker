@@ -6,7 +6,6 @@ accessible field net/minecraft/client/gui/screen/menu/multiplayer/ConnectScreen 
 accessible field net/minecraft/client/gui/screen/menu/multiplayer/ConnectScreen connection Lnet/minecraft/network/Connection;
 accessible class net/minecraft/client/gui/screen/menu/options/LanguageOptionsScreen$LanguageSelectionListWidget
 accessible field net/minecraft/client/Minecraft tasks Ljava/util/Queue;
-accessible field net/minecraft/server/MinecraftServer running Z
 accessible field net/minecraft/server/MinecraftServer thread Ljava/lang/Thread;
 accessible field net/minecraft/server/world/chunk/ServerChunkCache empty Lnet/minecraft/world/chunk/WorldChunk;
 accessible field net/minecraft/world/chunk/storage/AnvilChunkStorage dir Ljava/io/File;
