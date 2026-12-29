@@ -25,6 +25,7 @@
     "leak.world.AnvilChunkStorageMixin",
     "leak.network.MinecraftServerMixin",
     "leak.world.NodeEvaluatorMixin",
+    "leak.world.MinecraftServerMixin",
     "footprint.location_canon.IdentifierMixin",
     "footprint.world.BlockStateImplMixin",
     "footprint.world.ChunkNibbleStorageMixin",

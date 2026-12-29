@@ -9,3 +9,4 @@ accessible field net/minecraft/server/world/chunk/ServerChunkCache empty Lnet/mi
 accessible field net/minecraft/world/chunk/storage/AnvilChunkStorage dir Ljava/io/File;
 accessible field net/minecraft/world/biome/TaigaBiome variant I
 accessible field net/minecraft/client/render/GameRenderer targetEntity Lnet/minecraft/entity/Entity;
+accessible field net/minecraft/server/network/ConnectionListener connections Ljava/util/List;
