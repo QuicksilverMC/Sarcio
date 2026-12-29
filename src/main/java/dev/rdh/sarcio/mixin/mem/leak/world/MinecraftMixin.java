@@ -25,13 +25,11 @@ abstract class MinecraftMixin {
 	@Shadow private EntityRenderDispatcher entityRenderDispatcher;
 	@Shadow public Entity targetEntity;
 	@Shadow public HitResult crosshairTarget;
-	@Shadow private boolean crashed;
 
-	// vanilla only passes the new world on when there is one;
-	// after a crash, waiting for a chunk builder that died would hang the game before it can show the crash report
+	// vanilla only passes the new world on when there is one
 	@Inject(method = "setWorld(Lnet/minecraft/client/world/ClientWorld;Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Ljava/lang/System;gc()V"))
 	private void releaseClientWorld(ClientWorld world, String message, CallbackInfo ci) {
-		if (world != null || this.crashed) return;
+		if (world != null) return;
 
 		if (this.worldRenderer != null) this.worldRenderer.setWorld(null);
 		if (this.particleManager != null) this.particleManager.setWorld(null);

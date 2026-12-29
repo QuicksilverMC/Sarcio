@@ -18,19 +18,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(WorldRenderer.class)
 abstract class WorldRendererMixin {
 	@Shadow private RenderChunkStorage chunkStorage;
+	@Shadow private Set<?> dirtyChunks;
 	@Shadow private List<?> compiledChunks;
 	@Shadow @Final private Set<BlockEntity> globalBlockEntities;
-
-	@Shadow
-	protected abstract void resetDirtyChunks();
 
 	@Inject(method = "setWorld", at = @At("TAIL"))
 	private void releaseChunks(ClientWorld world, CallbackInfo ci) {
 		if (world != null || this.chunkStorage == null) return;
 
+		// also cancels all chunk builds; don't wait for them to finish, a crashed chunk builder never does
 		this.chunkStorage.releaseBuffers();
 		this.chunkStorage = null;
-		this.resetDirtyChunks();
+		this.dirtyChunks.clear();
 		this.compiledChunks.clear();
 		synchronized (this.globalBlockEntities) {
 			this.globalBlockEntities.clear();
