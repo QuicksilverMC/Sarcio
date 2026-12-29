@@ -8,3 +8,4 @@ accessible class net/minecraft/client/gui/screen/menu/options/LanguageOptionsScr
 accessible field net/minecraft/server/world/chunk/ServerChunkCache empty Lnet/minecraft/world/chunk/WorldChunk;
 accessible field net/minecraft/world/chunk/storage/AnvilChunkStorage dir Ljava/io/File;
 accessible field net/minecraft/world/biome/TaigaBiome variant I
+accessible field net/minecraft/client/render/GameRenderer targetEntity Lnet/minecraft/entity/Entity;

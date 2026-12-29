@@ -201,6 +201,7 @@ This is always on, and can't be switched off.
 <summary><b>Memory leak fixes</b></summary>
 
 - `mem.leak.chunk_stream`: closes chunk files after reading.
+- `mem.leak.client_world`: frees the world you left instead of keeping it until you join another.
 - `mem.leak.custom_payload_buffers`: frees mod and plugin packets after handling them.
 - `mem.leak.enchantment_iterators`: enchantment code no longer holds on to entities.
 - `mem.leak.favicon_buffer`: frees the server icon after encoding it.
