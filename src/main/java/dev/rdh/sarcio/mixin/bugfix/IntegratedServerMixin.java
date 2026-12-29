@@ -1,5 +1,7 @@
 package dev.rdh.sarcio.mixin.bugfix;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.rdh.sarcio.Feature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
@@ -41,9 +43,12 @@ abstract class IntegratedServerMixin {
 		ci.cancel();
 	}
 
-	@Inject(method = "tick", at = @At("TAIL"))
-	private void sarcio$stopIfRequested(CallbackInfo ci) {
-		if (this.sarcio$stopRequested) {
+	@WrapMethod(method = "tick")
+	private void sarcio$stopIfRequested(Operation<Void> original) {
+		// a tick that was already running may have missed tasks from before the request
+		boolean stop = this.sarcio$stopRequested;
+		original.call();
+		if (stop) {
 			((MinecraftServer) (Object) this).stop();
 		}
 	}
