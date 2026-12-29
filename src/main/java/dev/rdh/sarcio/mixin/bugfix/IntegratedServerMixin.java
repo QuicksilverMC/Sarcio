@@ -1,13 +1,15 @@
 package dev.rdh.sarcio.mixin.bugfix;
 
-import com.google.common.util.concurrent.Uninterruptibles;
 import dev.rdh.sarcio.Feature;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Queue;
 
 @Feature("bugfix.singleplayer_quit")
 @Mixin(IntegratedServer.class)
@@ -28,7 +30,19 @@ abstract class IntegratedServerMixin {
 				}
 			});
 		}
-		Uninterruptibles.joinUninterruptibly(server.thread);
+
+		// a mod may leave the world from a client task, which holds this lock,
+		// and the stopping server would wait for it to add a client task of its own
+		Queue<?> clientTasks = Minecraft.getInstance().tasks;
+		synchronized (clientTasks) {
+			while (server.thread.isAlive()) {
+				try {
+					clientTasks.wait(1);
+				} catch (InterruptedException ignored) {
+					// the world still has to be saved
+				}
+			}
+		}
 		ci.cancel();
 	}
 }
