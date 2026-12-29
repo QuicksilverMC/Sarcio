@@ -1,9 +1,9 @@
 package dev.rdh.sarcio.mixin.mem.leak.world;
 
 import dev.rdh.sarcio.Feature;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ConnectionListener;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.integrated.IntegratedServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,16 +13,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Feature("mem.leak.server_worlds")
 @Mixin(MinecraftServer.class)
 abstract class MinecraftServerMixin {
-	@Shadow public ServerWorld[] worlds;
+	@Shadow private static MinecraftServer instance;
 
-	@Shadow
-	public abstract ConnectionListener getConnection();
-
-	// the client keeps the stopped server around for profile lookups, so only its worlds can go;
-	// connections that closed after the last tick still hold their player, and through it the world
+	// vanilla looks up player heads through this server even in multiplayer, so it needs a placeholder like at startup;
+	// the next world sets its own server on the client thread, so only replace this one from there
 	@Inject(method = "exit", at = @At("HEAD"))
-	private void releaseWorlds(CallbackInfo ci) {
-		this.worlds = null;
-		this.getConnection().connections.clear();
+	private void releaseServer(CallbackInfo ci) {
+		Minecraft minecraft = Minecraft.getInstance();
+		minecraft.executeTask(() -> {
+			if (instance == (Object) this) instance = new IntegratedServer(minecraft);
+		});
 	}
 }
