@@ -35,6 +35,8 @@ abstract class MinecraftServerMixin {
 		Minecraft.getInstance().executeTask(() -> {
 			if (instance != (Object) this) return;
 
+			// otherwise failed profile lookups would cache an offline UUID
+			sarcio$placeholder.setOnlineMode(instance.isOnlineMode());
 			this.gameProfileCache.server = sarcio$placeholder;
 			((MinecraftServerMixin) (Object) sarcio$placeholder).gameProfileCache = this.gameProfileCache;
 			instance = sarcio$placeholder;
