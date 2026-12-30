@@ -1,5 +1,6 @@
 package dev.rdh.sarcio.mixin.bugfix;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.rdh.sarcio.Feature;
@@ -74,6 +75,12 @@ public class MinecraftMixin {
         if (this.options.screenshotKey.getKeyCode() < 0 && this.options.screenshotKey.consumeClick()) {
             mc.gui.getChat().addMessage(Screenshot.take(mc.gameDir, mc.width, mc.height, this.renderTarget));
         }
+    }
+
+    @Feature("bugfix.mac_ctrl_drop_stack")
+    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/Screen;isControlDown()Z"))
+    private boolean sarcio$dropStackWithCtrl(boolean original) {
+        return original || Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
     }
 
     @Feature("bugfix.render.keep_perspective_in_blocks")
