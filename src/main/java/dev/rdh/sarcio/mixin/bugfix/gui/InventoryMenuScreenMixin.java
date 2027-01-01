@@ -1,6 +1,7 @@
 package dev.rdh.sarcio.mixin.bugfix.gui;
 
 import dev.rdh.sarcio.Feature;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.screen.game.inventory.InventoryMenuScreen;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,7 +40,9 @@ public abstract class InventoryMenuScreenMixin {
         } else if (this.moveHoveredSlotToHotbar(keyCode)) {
             ci.cancel();
         } else if (keyCode == mc.options.dropKey.getKeyCode() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, Screen.isControlDown() ? 1 : 0, 4);
+            // isControlDown only checks Cmd on macOS
+            boolean dropStack = Screen.isControlDown() || Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
+            this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, dropStack ? 1 : 0, 4);
             ci.cancel();
         }
     }
@@ -67,6 +71,12 @@ public abstract class InventoryMenuScreenMixin {
 
     @Shadow
     private int draggedItemRemainder;
+
+    @Feature("bugfix.mac_ctrl_drop_stack")
+    @ModifyExpressionValue(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/game/inventory/InventoryMenuScreen;isControlDown()Z"))
+    private boolean sarcio$dropStackWithCtrl(boolean original) {
+        return original || Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
+    }
 
     @Feature("bugfix.gui.close_menu_on_click_outside")
     @WrapOperation(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;openScreen(Lnet/minecraft/client/gui/screen/Screen;)V"))
