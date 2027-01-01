@@ -204,6 +204,7 @@ This is always on, and can't be switched off.
 - `mem.leak.enchantment_iterators`: enchantment code no longer holds on to entities.
 - `mem.leak.favicon_buffer`: frees the server icon after encoding it.
 - `mem.leak.forget_deleted_textures`: deleted textures are fully forgotten.
+- `mem.leak.loading_screen_framebuffer`: loading screens reuse the game's framebuffer.
 - `mem.leak.map_renderer_textures`: frees map textures when changing worlds.
 - `mem.leak.pathfinding_world`: mob pathfinding no longer holds on to worlds.
 - `mem.leak.redstone_torch_toggles`: redstone torches no longer hold on to worlds.
