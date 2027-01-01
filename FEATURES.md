@@ -78,7 +78,7 @@ This is always on, and can't be switched off.
 ### Multiplayer
 
 - `bugfix.network.armor_in_menus`: armor updates while a menu is open.
-- `bugfix.network.clear_titles_on_login`: titles from the last server don't carry over.
+- `bugfix.network.clear_titles_on_disconnect`: titles from the last server don't carry over.
 - `bugfix.network.drop_closed_connection_packets`: ignores packets from connections that have closed.
 - `bugfix.network.entity_packets_without_world`: fixes crashes from entity packets arriving with no world loaded.
 - `bugfix.network.hide_sign_debug`: hides the "Unable to locate sign" chat message.

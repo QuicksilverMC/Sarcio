@@ -3,7 +3,6 @@ package dev.rdh.sarcio.mixin.bugfix.network;
 import dev.rdh.sarcio.Feature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.text.Text;
@@ -24,14 +23,6 @@ public class ClientPlayNetworkHandlerMixin {
     )
     private boolean sarcio$hideSignDebugMessage(LocalClientPlayerEntity player, Text message) {
         return false;
-    }
-
-    @Feature("bugfix.network.clear_titles_on_login")
-    @Inject(method = "handleLogin", at = @At("TAIL"))
-    private void sarcio$clearTitles(CallbackInfo ci) {
-        GameGui ingameGUI = Minecraft.getInstance().gui;
-        ingameGUI.setTitles(null, null, -1, -1, -1);
-        ingameGUI.resetTitleTimes();
     }
 
     @Feature("bugfix.network.armor_in_menus")

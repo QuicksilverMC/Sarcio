@@ -7,11 +7,13 @@ import dev.rdh.sarcio.SarcioMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.world.ClientWorld;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import org.objectweb.asm.Opcodes;
@@ -31,6 +33,9 @@ public class MinecraftMixin {
 
     @Shadow
     private RenderTarget renderTarget;
+
+    @Shadow
+    public GameGui gui;
 
     @Feature("bugfix.render.max_texture_size")
     @ModifyConstant(method = "getMaxTextureSize", constant = @Constant(intValue = 16384))
@@ -92,5 +97,14 @@ public class MinecraftMixin {
     @Inject(method = "toggleFullscreen", at = @At(value = "FIELD", target = "Lnet/minecraft/client/options/GameOptions;fullscreen:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void sarcio$saveFullscreen(CallbackInfo ci) {
         this.options.save();
+    }
+
+    @Feature("bugfix.network.clear_titles_on_disconnect")
+    @Inject(method = "setWorld(Lnet/minecraft/client/world/ClientWorld;Ljava/lang/String;)V", at = @At("TAIL"))
+    private void sarcio$clearTitles(ClientWorld world, String message, CallbackInfo ci) {
+        if (world == null) {
+            this.gui.setTitles(null, null, -1, -1, -1);
+            this.gui.resetTitleTimes();
+        }
     }
 }
