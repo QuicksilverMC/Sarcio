@@ -48,7 +48,8 @@
     "leak.textures.TextureManagerMixin",
     "alloc.render.TextureUtilMixin",
     "footprint.MinecraftMixin",
-    "leak.textures.HttpTextureMixin"
+    "leak.textures.HttpTextureMixin",
+    "leak.textures.TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
