@@ -209,6 +209,7 @@ This is always on, and can't be switched off.
 - `mem.leak.pathfinding_world`: mob pathfinding no longer holds on to worlds.
 - `mem.leak.redstone_torch_toggles`: redstone torches no longer hold on to worlds.
 - `mem.leak.texture_download_callback`: frees download callbacks once a skin arrives.
+- `mem.leak.title_panorama`: title screens share one panorama texture.
 - `mem.leak.uploaded_texture_image`: frees skin images once they're on the GPU.
 
 </details>
