@@ -200,6 +200,7 @@ This is always on, and can't be switched off.
 <summary><b>Memory leak fixes</b></summary>
 
 - `mem.leak.chunk_stream`: closes chunk files after reading.
+- `mem.leak.client_world`: frees the world you left instead of keeping it until you join another.
 - `mem.leak.custom_payload_buffers`: frees mod and plugin packets after handling them.
 - `mem.leak.enchantment_iterators`: enchantment code no longer holds on to entities.
 - `mem.leak.favicon_buffer`: frees the server icon after encoding it.
@@ -207,6 +208,7 @@ This is always on, and can't be switched off.
 - `mem.leak.map_renderer_textures`: frees map textures when changing worlds.
 - `mem.leak.pathfinding_world`: mob pathfinding no longer holds on to worlds.
 - `mem.leak.redstone_torch_toggles`: redstone torches no longer hold on to worlds.
+- `mem.leak.server_worlds`: frees singleplayer worlds after they close.
 - `mem.leak.texture_download_callback`: frees download callbacks once a skin arrives.
 - `mem.leak.uploaded_texture_image`: frees skin images once they're on the GPU.
 
